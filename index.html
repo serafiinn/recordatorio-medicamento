@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Recordatorio de Medicamento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple: #6C47FF;
+    --purple-light: #EEF0FF;
+    --purple-mid: #C4B8FF;
+    --purple-dark: #3A1FA8;
+    --teal: #0F9B78;
+    --teal-light: #E0F5EE;
+    --amber: #E89920;
+    --amber-light: #FEF3DC;
+    --text: #1A1A2E;
+    --text-muted: #6B6B80;
+    --text-hint: #9999AA;
+    --border: rgba(108, 71, 255, 0.15);
+    --border-strong: rgba(108, 71, 255, 0.35);
+    --bg: #F7F6FF;
+    --surface: #FFFFFF;
+    --surface-2: #F0EEFF;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 4px 24px rgba(108, 71, 255, 0.08);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .header {
+    width: 100%;
+    background: var(--purple);
+    padding: 3rem 1.5rem 4.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -30px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .pill-icon {
+    width: 56px; height: 56px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 26px;
+  }
+
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    color: #fff;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .header p {
+    color: rgba(255,255,255,0.72);
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+    font-weight: 300;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 440px;
+    margin-top: -2rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .main-content {
+    width: 100%;
+    max-width: 440px;
+    padding: 1rem 1rem 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--purple);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  input[type="date"],
+  input[type="time"] {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input[type="date"]:focus,
+  input[type="time"]:focus {
+    border-color: var(--purple);
+    background: var(--surface);
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .info-box {
+    background: var(--purple-light);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .info-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .info-box p {
+    font-size: 0.82rem;
+    color: var(--purple-dark);
+    line-height: 1.5;
+  }
+
+  .info-box strong { font-weight: 600; }
+
+  .section-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.2rem;
+  }
+
+  .export-btn {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    transition: all 0.18s;
+    text-decoration: none;
+  }
+
+  .btn-apple {
+    background: var(--surface);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .btn-apple:hover { background: var(--surface-2); }
+
+  .btn-google {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: #fff;
+  }
+
+  .btn-google:hover { background: var(--purple-dark); }
+
+  .btn-icon { font-size: 1.2rem; }
+
+  .schedule-preview {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .schedule-header {
+    background: var(--surface-2);
+    padding: 0.85rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .schedule-header span {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--purple-dark);
+  }
+
+  .schedule-list {
+    padding: 0.5rem 0;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+
+  .schedule-item {
+    display: flex;
+    align-items: center;
+    padding: 0.55rem 1rem;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .schedule-item:last-child { border-bottom: none; }
+
+  .day-badge {
+    background: var(--purple);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 20px;
+    min-width: 44px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .day-date { color: var(--text); font-weight: 500; flex: 1; }
+  .day-time { color: var(--text-muted); font-size: 0.8rem; }
+
+  .empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--text-hint);
+    font-size: 0.875rem;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    width: 100%;
+  }
+
+  .success-toast {
+    display: none;
+    background: var(--teal-light);
+    border: 1px solid rgba(15, 155, 120, 0.25);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+    font-size: 0.875rem;
+    color: var(--teal);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .google-links { display: flex; flex-direction: column; gap: 0.5rem; }
+  .google-link-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 0.9rem;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--text);
+  }
+
+  .google-link-item a {
+    color: var(--purple);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.8rem;
+  }
+
+  .scroll-hint {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-hint);
+    padding: 0.5rem 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pill-icon">💊</div>
+  <h1>Recordatorio<br>de Medicamento</h1>
+  <p>Ciclo de 28 días · Días de toma programados</p>
+</div>
+
+<div class="main-content">
+
+  <div class="card">
+    <div class="row-2">
+      <div class="field-group">
+        <label>Fecha inicio (Día 1)</label>
+        <input type="date" id="startDate" />
+      </div>
+      <div class="field-group">
+        <label>Hora de toma</label>
+        <input type="time" id="startTime" value="08:00" />
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <div class="info-icon">📋</div>
+    <p>Se crearán recordatorios para los <strong>13 días de toma</strong> del ciclo: días 1, 4, 7, 9, 11, 13, 14, 15, 17, 19, 21, 24 y 27.</p>
+  </div>
+
+  <div id="scheduleCard" style="display:none" class="schedule-preview">
+    <div class="schedule-header">
+      <span>📅 Cronograma de tomas</span>
+    </div>
+    <div class="schedule-list" id="scheduleList"></div>
+    <div class="scroll-hint" id="scrollHint" style="display:none">↕ Deslizá para ver más</div>
+  </div>
+
+  <div id="exportSection" style="display:none; display:flex; flex-direction:column; gap:0.75rem; display:none">
+
+    <div class="section-title">Exportar al calendario</div>
+
+    <button class="export-btn btn-apple" onclick="downloadICS()">
+      <span class="btn-icon">🍎</span>
+      Descargar para iPhone (iCal)
+    </button>
+
+    <button class="export-btn btn-google" onclick="generateGoogleLinks()">
+      <span class="btn-icon">📆</span>
+      Agregar a Google Calendar
+    </button>
+
+    <div id="googleLinks" style="display:none" class="google-links"></div>
+
+  </div>
+
+  <div id="successToast" class="success-toast">
+    ✅ Archivo .ics descargado. Abrilo desde el explorador de archivos para importarlo al Calendario de iPhone.
+  </div>
+
+</div>
+
+<script>
+const TOMA_DAYS = [1, 4, 7, 9, 11, 13, 14, 15, 17, 19, 21, 24, 27];
+const MED_NAME = "Toma de medicamento";
+const MED_DESC = "Recordatorio para tomar tu medicamento según el ciclo de 28 días.";
+
+const days_es = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const months_es = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+
+function getEventDates() {
+  const dateVal = document.getElementById('startDate').value;
+  const timeVal = document.getElementById('startTime').value;
+  if (!dateVal || !timeVal) return null;
+  const [y, m, d] = dateVal.split('-').map(Number);
+  const [h, min] = timeVal.split(':').map(Number);
+  const base = new Date(y, m - 1, d, h, min, 0);
+  return TOMA_DAYS.map(offset => {
+    const dt = new Date(base);
+    dt.setDate(dt.getDate() + (offset - 1));
+    return { day: offset, date: dt };
+  });
+}
+
+function formatDateLabel(dt) {
+  return `${days_es[dt.getDay()]} ${dt.getDate()} ${months_es[dt.getMonth()]} ${dt.getFullYear()}`;
+}
+
+function formatTime(dt) {
+  return dt.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function updatePreview() {
+  const events = getEventDates();
+  const card = document.getElementById('scheduleCard');
+  const exportSec = document.getElementById('exportSection');
+  const list = document.getElementById('scheduleList');
+  const hint = document.getElementById('scrollHint');
+
+  if (!events) {
+    card.style.display = 'none';
+    exportSec.style.display = 'none';
+    return;
+  }
+
+  list.innerHTML = events.map(e => `
+    <div class="schedule-item">
+      <span class="day-badge">Día ${e.day}</span>
+      <span class="day-date">${formatDateLabel(e.date)}</span>
+      <span class="day-time">${formatTime(e.date)}</span>
+    </div>
+  `).join('');
+
+  card.style.display = 'block';
+  exportSec.style.display = 'flex';
+  hint.style.display = events.length > 5 ? 'block' : 'none';
+
+  document.getElementById('googleLinks').style.display = 'none';
+  document.getElementById('successToast').style.display = 'none';
+}
+
+document.getElementById('startDate').addEventListener('change', updatePreview);
+document.getElementById('startTime').addEventListener('change', updatePreview);
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function toICSDate(dt) {
+  return `${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+}
+
+function toICSDateEnd(dt) {
+  const end = new Date(dt.getTime() + 30 * 60000);
+  return `${end.getFullYear()}${pad(end.getMonth()+1)}${pad(end.getDate())}T${pad(end.getHours())}${pad(end.getMinutes())}00`;
+}
+
+function makeUID(i) {
+  return `med-toma-dia${i}-${Date.now()}@recordatorio`;
+}
+
+function downloadICS() {
+  const events = getEventDates();
+  if (!events) return;
+
+  let cal = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Recordatorio Medicamento//ES',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'X-WR-CALNAME:Medicamento - Ciclo 28 días',
+    'X-WR-TIMEZONE:America/Argentina/Buenos_Aires',
+  ];
+
+  events.forEach(e => {
+    cal = cal.concat([
+      'BEGIN:VEVENT',
+      `DTSTART;TZID=America/Argentina/Buenos_Aires:${toICSDate(e.date)}`,
+      `DTEND;TZID=America/Argentina/Buenos_Aires:${toICSDateEnd(e.date)}`,
+      `SUMMARY:💊 ${MED_NAME} – Día ${e.day}`,
+      `DESCRIPTION:${MED_DESC}`,
+      `UID:${makeUID(e.day)}`,
+      'BEGIN:VALARM',
+      'TRIGGER:-PT0M',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:💊 ${MED_NAME}`,
+      'END:VALARM',
+      'BEGIN:VALARM',
+      'TRIGGER:-PT15M',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:💊 Recordatorio en 15 minutos',
+      'END:VALARM',
+      'END:VEVENT',
+    ]);
+  });
+
+  cal.push('END:VCALENDAR');
+
+  const blob = new Blob([cal.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'recordatorio-medicamento.ics';
+  a.click();
+  URL.revokeObjectURL(url);
+
+  const toast = document.getElementById('successToast');
+  toast.style.display = 'block';
+  setTimeout(() => toast.style.display = 'none', 6000);
+}
+
+function toGoogleDate(dt) {
+  const end = new Date(dt.getTime() + 30 * 60000);
+  const fmt = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  return `${fmt(dt)}/${fmt(end)}`;
+}
+
+function generateGoogleLinks() {
+  const events = getEventDates();
+  if (!events) return;
+
+  const container = document.getElementById('googleLinks');
+
+  container.innerHTML = events.map(e => {
+    const dateStr = toGoogleDate(e.date);
+    const title = encodeURIComponent(`💊 ${MED_NAME} – Día ${e.day}`);
+    const details = encodeURIComponent(MED_DESC);
+    const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dateStr}&details=${details}&ctz=America%2FArgentina%2FBuenos_Aires`;
+    return `
+      <div class="google-link-item">
+        <span>📅 Día ${e.day} · ${formatDateLabel(e.date)}</span>
+        <a href="${url}" target="_blank">Agregar →</a>
+      </div>
+    `;
+  }).join('');
+
+  container.style.display = 'flex';
+  container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+const today = new Date();
+const yyyy = today.getFullYear();
+const mm = pad(today.getMonth() + 1);
+const dd = pad(today.getDate());
+document.getElementById('startDate').value = `${yyyy}-${mm}-${dd}`;
+</script>
+</body>
+</html>
